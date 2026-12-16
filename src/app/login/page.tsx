@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { Lock } from "lucide-react";
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -19,12 +18,12 @@ export default function LoginPage() {
     const res = await fetch("/api/auth/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ password }),
     });
     const data = await res.json();
 
     if (!res.ok) {
-      setError(data.error || "Invalid login credentials");
+      setError(data.error || "Incorrect password");
       setLoading(false);
       return;
     }
@@ -42,25 +41,11 @@ export default function LoginPage() {
           </div>
           <h1 className="text-xl font-semibold tracking-tight">Home Hub</h1>
           <p className="mt-1 text-sm text-stone-400">
-            Sign in to access home controls & feeds
+            Enter the dashboard password to continue
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-stone-400">
-              Email
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-lg border border-stone-800 bg-stone-950 px-3.5 py-2.5 text-sm text-stone-100 outline-none focus:border-amber-600"
-              placeholder="you@example.com"
-            />
-          </div>
-
           <div>
             <label className="mb-1.5 block text-xs font-medium text-stone-400">
               Password
@@ -86,7 +71,7 @@ export default function LoginPage() {
             disabled={loading}
             className="w-full rounded-lg bg-amber-700 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-amber-600 disabled:opacity-50"
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Signing in..." : "Unlock Dashboard"}
           </button>
         </form>
       </div>
