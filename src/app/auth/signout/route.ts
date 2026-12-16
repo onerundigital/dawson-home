@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { SESSION_COOKIE_NAME } from "@/lib/session";
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
-  return NextResponse.redirect(new URL("/login", request.url), {
+  const response = NextResponse.redirect(new URL("/login", request.url), {
     status: 302,
   });
+  response.cookies.delete(SESSION_COOKIE_NAME);
+  return response;
 }
