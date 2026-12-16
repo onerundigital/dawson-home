@@ -21,7 +21,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const token = createSessionToken("home@local");
+    const token = await createSessionToken("home@local");
     const response = NextResponse.json({ ok: true, email: "home@local" });
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
