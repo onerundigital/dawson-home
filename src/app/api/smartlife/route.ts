@@ -1,1 +1,62 @@
+import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { listTuyaDevices, sendTuyaCommands } from "@/lib/tuya";
 
+export async function GET() {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    }
+
+    const devices = await listTuyaDevices();
+
+    await supabase.from("integrations").upsert({
+      id: "tuya",
+      cached_data: { devices },
+      updated_at: new Date().toISOString(),
+    });
+
+    return NextResponse.json({ devices });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Failed to load devices";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request) {
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorised" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { deviceId, code, value } = body as {
+      deviceId?: string;
+      code?: string;
+      value?: unknown;
+    };
+
+    if (!deviceId || !code || value === undefined) {
+      return NextResponse.json(
+        { error: "deviceId, code, and value are required" },
+        { status: 400 }
+      );
+    }
+
+    await sendTuyaCommands(deviceId, [{ code, value }]);
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Command failed";
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
