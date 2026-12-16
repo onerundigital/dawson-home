@@ -1,40 +1,28 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import {
-  createSessionToken,
-  SESSION_COOKIE_NAME,
-  verifyPassword,
-} from "@/lib/session";
+import { createSessionToken, SESSION_COOKIE_NAME } from "@/lib/session";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const email = String(body.email || "").trim().toLowerCase();
     const password = String(body.password || "");
+    const expectedPassword = process.env.DASHBOARD_PASSWORD || "";
 
-    if (!email || !password) {
+    if (!expectedPassword) {
       return NextResponse.json(
-        { error: "Email and password are required" },
-        { status: 400 }
+        { error: "DASHBOARD_PASSWORD is not set in Vercel" },
+        { status: 500 }
       );
     }
 
-    const supabase = await createClient();
-    const { data: user, error } = await supabase
-      .from("hub_users")
-      .select("email, password_hash")
-      .eq("email", email)
-      .maybeSingle();
-
-    if (error || !user || !verifyPassword(password, user.password_hash)) {
+    if (!password || password !== expectedPassword) {
       return NextResponse.json(
-        { error: "Invalid login credentials" },
+        { error: "Incorrect password" },
         { status: 401 }
       );
     }
 
-    const token = createSessionToken(user.email);
-    const response = NextResponse.json({ ok: true, email: user.email });
+    const token = createSessionToken("home@local");
+    const response = NextResponse.json({ ok: true, email: "home@local" });
     response.cookies.set(SESSION_COOKIE_NAME, token, {
       httpOnly: true,
       sameSite: "lax",
