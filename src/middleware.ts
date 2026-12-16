@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/session";
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = verifySessionToken(token);
+  const session = await verifySessionToken(token);
   const isLoginPage = request.nextUrl.pathname.startsWith("/login");
   const isLoginApi = request.nextUrl.pathname === "/api/auth/login";
 
